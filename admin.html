@@ -1,64 +1,134 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة التحكم</title><link rel="stylesheet" href="style.css"></head><body><main>
-<h2>لوحة التحكم</h2>
-<input id="token" type="password" placeholder="توكن GitHub (ينحفظ بهذا الجهاز فقط)">
-<div class="row"><button class="btn" id="load">دخول</button><button class="btn" id="out">خروج</button></div>
-<p id="msg" role="status"></p>
-<div id="panel" hidden>
-<h2>معلوماتك</h2><input id="name" placeholder="الاسم"><input id="bio" placeholder="التعريف">
-<textarea id="links" rows="4" placeholder="رابط بكل سطر:  يوتيوب | https://..."></textarea><button class="btn" id="saveP">حفظ المعلومات</button>
-<div class="video"><h2>فيديو (جديد أو تعديل)</h2>
-<input id="title" placeholder="العنوان"><input id="url" placeholder="رابط الفيديو"><input id="desc" placeholder="الوصف">
-<textarea id="prompt" rows="5" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام">
-<label>صورة الغلاف (لتيك توك وانستغرام)<input id="cover" type="file" accept="image/*"></label>
-<label>ملف مرفق (أقل من 20MB)<input id="file" type="file"></label>
-<button class="btn" id="saveV">نشر</button></div><div id="list"></div></div><div class="video" id="inbox"><h2>المحادثات</h2>
-<form id="login"><input id="email" type="email" placeholder="الإيميل" required><input id="pass" type="password" placeholder="كلمة السر" required><button class="btn">دخول المحادثات</button></form>
-<div class="row" id="chats"></div><div id="thread" hidden><div class="msgs" id="adminMsgs"></div><form class="send" id="reply"><input id="answer" placeholder="ردّك" required><button class="btn">إرسال</button></form></div></div>
-<script type="module" src="chat.js"></script></main>
-<script>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>لوحة المطور</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Handjet:wght@500;700;900&display=swap');
+:root{--bg:#282a6b;--card:#fffdf7;--ink:#17163a;--mute:#55547c;--blue:#5b3df5;--mark:#ffd23f;--pink:#ff5d7d;--teal:#35d6b5}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}[hidden]{display:none!important}
+body{background:var(--bg) linear-gradient(#ffffff0d 2px,transparent 2px) 0 0/24px 24px;background-image:linear-gradient(#ffffff0d 2px,transparent 2px),linear-gradient(90deg,#ffffff0d 2px,transparent 2px);color:#fff;font:500 20px/1.6 Handjet,Tahoma,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}.wrap,main{max-width:1060px;margin:auto;padding:22px 18px}
+h1{font-size:clamp(2.6rem,10vw,5rem);font-weight:900;line-height:1.25;color:var(--mark);text-shadow:4px 4px 0 var(--ink)}
+h2{font-size:1.5rem;font-weight:700;line-height:1.5}.mute{opacity:.75}
+.top,.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.row{margin:16px 4px}
+.btn,input,textarea,.card,.video,dialog,pre,.hero .cover,nav{border:0;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
+.btn{display:inline-block;background:var(--blue);color:#fff;padding:8px 20px;font:700 1.15rem Handjet,sans-serif;cursor:pointer;border-bottom:5px solid #0005}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}.btn.alt{background:var(--mark);color:var(--ink)}.btn.off{background:var(--card);color:var(--ink)}
+input,textarea{width:calc(100% - 8px);margin:4px 4px 14px;padding:11px 14px;background:#fff;color:var(--ink);font:500 18px Handjet,sans-serif}
+:focus-visible{outline:4px solid var(--teal);outline-offset:6px}
+header .hero{display:grid;gap:28px;align-items:center;margin-top:28px}
+header{border-bottom:16px solid;border-image:repeating-linear-gradient(90deg,var(--teal) 0 16px,var(--pink) 16px 32px) 16}
+.cover{display:grid;place-items:center;aspect-ratio:16/9;width:100%;border:0;background:var(--ink);color:#fff;position:relative;overflow:hidden;cursor:pointer;font:700 1.3rem Handjet,sans-serif}
+.cover img{width:100%;height:100%;object-fit:cover}
+.hero .cover{width:calc(100% - 28px);margin:0 14px 18px;border:10px solid var(--pink);box-shadow:0 0 0 5px var(--ink),12px 12px 0 5px #0006}
+.num{position:absolute;top:0;right:0;background:var(--mark);color:var(--ink);font-weight:900;font-size:1.7rem;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px;margin:26px 4px}
+.card,.video{background:var(--card);color:var(--ink)}.card div{padding:12px 16px 16px}.video{padding:18px;margin:28px 4px}
+nav{position:fixed;bottom:10px;inset-inline:14px;display:flex;background:var(--card);color:var(--ink);z-index:5;margin-bottom:env(safe-area-inset-bottom)}
+nav>*{flex:1;text-align:center;padding:12px 4px;border:0;background:none;color:inherit;font:700 1.15rem Handjet;cursor:pointer}
+dialog{width:min(560px,calc(100% - 20px));max-height:90dvh;margin:auto;background:var(--card);color:var(--ink);padding:20px;overflow:auto}
+dialog::backdrop{background:#0d0c2bd9}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;margin:12px 4px;font:15px/1.8 ui-monospace,Tahoma,monospace}
+.msgs{display:flex;flex-direction:column;gap:12px;height:min(44dvh,380px);overflow:auto;padding:12px 4px}
+.msgs p{align-self:flex-end;max-width:82%;padding:6px 14px;background:#eceaff;color:var(--ink);overflow-wrap:anywhere}.msgs p.me{align-self:flex-start;background:var(--blue);color:#fff}
+.send{display:flex;gap:12px;align-items:center}.send input{margin:4px}
+@media(min-width:760px){header .hero{grid-template-columns:1fr 1.1fr}nav{display:none}body{padding:0}}
+.about{text-align:center}.about .row{justify-content:center}
+#photo{width:140px;height:140px;object-fit:cover;margin:10px auto 18px;display:block;box-shadow:0 0 0 6px var(--pink),0 0 0 11px var(--ink)}
+#photo[hidden]{display:none}.card .row{margin:10px 4px 0}h1{margin-block:6px}
+#msg{position:sticky;bottom:10px;color:var(--mark);text-align:center}.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 4px}.item span{flex:1}
+</style></head><body>
+<main><h1>لوحة المطور</h1>
+<form id="gate"><input id="token" type="password" placeholder="توكن GitHub" required><button class="btn alt">دخول</button></form>
+<div id="app" hidden>
+<div class="row" id="tabs"><button class="btn" data-t="chats">المحادثات</button><button class="btn off" data-t="vids">الفيديوهات</button><button class="btn off" data-t="me">تعريفي</button><button class="btn off" data-t="setup">الإعدادات</button><button class="btn off" id="out">خروج</button></div>
+<section id="chats" class="video"><p id="need">فعّل المحادثة أولاً من تبويب الإعدادات.</p><form id="login" hidden><input id="email" type="email" placeholder="الإيميل" required><input id="pass" type="password" placeholder="كلمة السر" required><button class="btn">دخول المحادثات</button></form><div id="rooms"></div><div id="thread" hidden><h2 id="with"></h2><div class="msgs" id="msgs"></div><form class="send" id="reply"><input id="answer" placeholder="ردّك" maxlength="1000" required><button class="btn">إرسال</button></form></div></section>
+<section id="vids" class="video" hidden><form id="vf"><h2 id="mode">فيديو جديد</h2><input id="title" placeholder="العنوان" required><input id="url" type="url" placeholder="رابط الفيديو" required><input id="key" placeholder="رمز بحث تختاره (اختياري)"><input id="desc" placeholder="الوصف"><textarea id="prompt" rows="6" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام"><label>صورة الغلاف<input id="cover" type="file" accept="image/*"></label><label>ملف للتحميل (أقل من 20MB)<input id="file" type="file"></label><div class="row"><button class="btn">نشر</button><button class="btn off" type="reset">إلغاء</button></div></form><div id="mine"></div></section>
+<section id="me" class="video" hidden><form id="pf"><input id="name" placeholder="الاسم" required><textarea id="bio" rows="4" placeholder="عرّف عن نفسك"></textarea><textarea id="links" rows="4" placeholder="رابط بكل سطر: يوتيوب | https://..."></textarea><label>صورتك<input id="photo" type="file" accept="image/*"></label><button class="btn">حفظ</button></form></section>
+<section id="setup" class="video" hidden><h2>إعدادات Firebase</h2><textarea id="fb" rows="7" dir="ltr" placeholder="الصق كائن firebaseConfig هنا"></textarea><button class="btn" id="savefb">حفظ</button><h2>قواعد Firestore</h2><p>سجّل دخول المحادثات حتى ينكتب الـ UID، ثم انسخ القواعد إلى Firebase.</p><pre id="rules" dir="ltr"></pre><button class="btn" id="copy">نسخ القواعد</button></section>
+</div><p id="msg" role="status"></p></main>
+
+<script type="module">
 const API='https://api.github.com/repos/ailshikar111g/ali-channel/contents/';
-const $=id=>document.getElementById(id);let data,sha,edit=null;
-$('token').value=localStorage.getItem('t')||'';
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let data,edit=null,started=false;
 async function gh(path,body){
  const r=await fetch(API+path,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+$('token').value.trim()},body:body&&JSON.stringify(body)});
- if(!r.ok)throw Error(r.status);return r.json()}
-const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-async function load(){
- const f=await gh('data.json');sha=f.sha;data=JSON.parse(dec(f.content));
- $('name').value=data.profile.name;$('bio').value=data.profile.bio;
- $('links').value=data.profile.links.map(l=>l.label+' | '+l.url).join('\n');
- $('panel').hidden=false;list()}
-async function save(){
- const r=await gh('data.json',{message:'update data',content:enc(JSON.stringify(data,null,1)),sha});sha=r.content.sha}
+ if(!r.ok)throw Error('GitHub '+r.status);return r.json()}
+const enc=s=>btoa(new TextEncoder().encode(s).reduce((a,b)=>a+String.fromCharCode(b),''));
+const read=f=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))));
+async function save(change){
+ const f=await gh('data.json'),d=read(f);change(d);
+ await gh('data.json',{message:'update',content:enc(JSON.stringify(d,null,1)),sha:f.sha});data=d;render()}
 async function upload(input){
- const f=input.files[0];if(!f)return '';
- if(f.size>20e6)throw Error('الملف أكبر من 20MB');
+ const f=input.files[0];if(!f)return null;if(f.size>20e6)throw Error('الملف أكبر من 20MB');
  const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
  const path='files/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
- await gh(path,{message:'upload',content:b64});return path}
-async function run(fn,done){
- $('msg').textContent='لحظة…';
- try{await fn();$('msg').textContent=done}
- catch(e){$('msg').textContent='ما تم: '+e.message+'. تأكد من التوكن ثم اضغط دخول.'}}
-function list(){
- $('list').replaceChildren(...data.videos.map(v=>{
-  const d=document.createElement('div');d.className='row';d.append(v.n+'. '+v.title);
-  for(const [t,fn] of [['تعديل',()=>{edit=v;for(const k of ['title','url','desc','prompt','usage'])$(k).value=v[k]||'';$('title').focus()}],
-   ['حذف',e=>{if(e.target.textContent!='أكد الحذف'){e.target.textContent='أكد الحذف';return}run(async()=>{data.videos=data.videos.filter(x=>x!==v);await save();list()},'تم الحذف')}]]){
-   const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=fn;d.append(b)}
-  return d}))}
-$('load').onclick=()=>run(async()=>{await load();localStorage.setItem('t',$('token').value.trim())},'أهلاً');
+ await gh(path,{message:'upload',content:b64});return {path,name:f.name}}
+async function run(fn,done='تم'){
+ $('msg').textContent='لحظة…';try{await fn();$('msg').textContent=done}catch(e){$('msg').textContent='ما تم: '+(e.code||e.message)}}
+const fields=['title','url','key','desc','prompt','usage'];
+function render(){
+ $('name').value=data.profile.name;$('bio').value=data.profile.bio;
+ $('links').value=data.profile.links.map(l=>l.label+' | '+l.url).join('\n');
+ $('fb').value=data.firebase?JSON.stringify(data.firebase,null,1):'';
+ $('mine').replaceChildren(...[...data.videos].sort((a,b)=>b.n-a.n).map(v=>{
+  const row=el('div','item'),e=el('button','btn','تعديل'),x=el('button','btn off','حذف');
+  e.onclick=()=>{$('vf').reset();edit=v.n;for(const k of fields)$(k).value=v[k]||'';$('mode').textContent='تعديل فيديو '+v.n;$('title').focus()};
+  x.onclick=()=>{if(x.textContent==='حذف'){x.textContent='أكد الحذف';return}run(()=>save(d=>d.videos=d.videos.filter(i=>i.n!==v.n)),'تم الحذف')};
+  row.append(el('span','',v.n+'. '+v.title),e,x);return row}));
+ if(data.firebase&&!started){started=true;chat().catch(e=>$('msg').textContent='خطأ بإعدادات Firebase: '+(e.code||e.message))}}
+const rules=uid=>`rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function admin() { return request.auth != null && request.auth.uid == '${uid}'; }
+  function own(u) { return request.auth != null && request.auth.uid == u; }
+  match /chats/{u} {
+   allow read: if admin() || own(u);
+   allow create, update: if admin() || (own(u)
+    && request.resource.data.keys().hasOnly(['name','last','updatedAt'])
+    && request.resource.data.name.size() <= 40 && request.resource.data.last.size() <= 100);
+   match /messages/{m} {
+    allow read: if admin() || own(u);
+    allow create: if request.resource.data.text is string && request.resource.data.text.size() <= 1000
+     && ((admin() && request.resource.data.from == 'admin') || (own(u) && request.resource.data.from == 'user'));
+   }
+  }
+ }
+}`;
+async function chat(){
+ const V='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+'firebase-'+n+'.js')));
+ const app=initializeApp(data.firebase,'admin'),auth=A.getAuth(app),db=F.getFirestore(app);
+ let id,stop;$('need').hidden=true;
+ const col=u=>F.collection(db,'chats',u,'messages');
+ $('login').onsubmit=e=>{e.preventDefault();run(()=>A.signInWithEmailAndPassword(auth,$('email').value,$('pass').value))};
+ $('reply').onsubmit=e=>{e.preventDefault();const text=$('answer').value.trim();if(!text||!id)return;
+  run(async()=>{await F.addDoc(col(id),{text,from:'admin',at:F.serverTimestamp()});$('answer').value=''},'انرسل')};
+ A.onAuthStateChanged(auth,user=>{
+  $('login').hidden=!!user;if(!user)return;$('rules').textContent=rules(user.uid);
+  F.onSnapshot(F.query(F.collection(db,'chats'),F.orderBy('updatedAt','desc')),s=>{
+   $('rooms').replaceChildren(...s.docs.map(d=>{const b=el('button','btn off item',d.data().name+': '+d.data().last);
+    b.onclick=()=>{id=d.id;$('thread').hidden=false;$('with').textContent=d.data().name;stop?.();
+     stop=F.onSnapshot(F.query(col(id),F.orderBy('at')),m=>{$('msgs').replaceChildren(...m.docs.map(x=>el('p',x.data().from==='admin'?'me':'',x.data().text)));$('msgs').scrollTop=1e6})};return b}));
+   if(s.empty)$('rooms').textContent='ماكو محادثات بعد.'},e=>$('rooms').textContent='طبّق قواعد Firestore من تبويب الإعدادات ('+e.code+')')})}
+$('rules').textContent=rules('ADMIN_UID');
+$('token').value=localStorage.getItem('t')||'';
+$('gate').onsubmit=e=>{e.preventDefault();run(async()=>{data=read(await gh('data.json'));localStorage.setItem('t',$('token').value.trim());$('gate').hidden=true;$('app').hidden=false;render()},'أهلاً')};
 $('out').onclick=()=>{localStorage.removeItem('t');location.reload()};
-$('saveP').onclick=()=>run(async()=>{
- data.profile={name:$('name').value,bio:$('bio').value,links:$('links').value.split('\n').filter(x=>x.includes('|')).map(x=>{const [label,...u]=x.split('|');return{label:label.trim(),url:u.join('|').trim()}})};
- await save()},'تم الحفظ، يظهر بالموقع خلال دقيقة تقريباً');
-$('saveV').onclick=()=>run(async()=>{
- if(!$('title').value||!/^https?:\/\//.test($('url').value))throw Error('اكتب العنوان ورابط صحيح');
- const v=edit||{n:Math.max(0,...data.videos.map(x=>x.n))+1,cover:'',file:''};
- for(const k of ['title','url','desc','prompt','usage'])v[k]=$(k).value;
- v.cover=await upload($('cover'))||v.cover;v.file=await upload($('file'))||v.file;
- if(!edit)data.videos.unshift(v);
- await save();edit=null;list();
- for(const k of ['title','url','desc','prompt','usage','cover','file'])$(k).value=''},'تم النشر، يظهر بالموقع خلال دقيقة تقريباً');
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const b of $('tabs').querySelectorAll('[data-t]')){const on=b===e.target;b.className=on?'btn':'btn off';$(b.dataset.t).hidden=!on}};
+$('vf').onreset=()=>{edit=null;$('mode').textContent='فيديو جديد'};
+$('vf').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const cover=await upload($('cover')),file=await upload($('file'));
+ await save(d=>{let v=d.videos.find(i=>i.n===edit);
+  if(!v){v={n:Math.max(0,...d.videos.map(i=>i.n))+1,cover:'',file:''};d.videos.push(v)}
+  for(const k of fields)v[k]=$(k).value.trim();
+  if(cover)v.cover=cover.path;if(file){v.file=file.path;v.fileName=file.name}});
+ $('vf').reset()},'تم النشر، يظهر خلال دقائق')};
+$('pf').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const photo=await upload($('photo'));
+ await save(d=>{Object.assign(d.profile,{name:$('name').value,bio:$('bio').value,links:$('links').value.split('\n').filter(x=>x.includes('|')).map(x=>{const [label,...u]=x.split('|');return{label:label.trim(),url:u.join('|').trim()}})});if(photo)d.profile.photo=photo.path})},'تم الحفظ')};
+$('savefb').onclick=()=>run(async()=>{
+ const c=Object.fromEntries([...$('fb').value.matchAll(/(\w+)["']?\s*:\s*["']([^"']+)["']/g)].map(m=>[m[1],m[2]]));
+ if(!c.apiKey||!c.projectId)throw Error('الكائن ناقص');
+ await save(d=>d.firebase=c);setTimeout(()=>location.reload(),1500)},'انحفظ، راح تتحدث الصفحة');
+$('copy').onclick=()=>run(()=>navigator.clipboard.writeText($('rules').textContent),'انتسخت');
+
 </script></body></html>
