@@ -11,7 +11,10 @@
 <textarea id="prompt" rows="5" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام">
 <label>صورة الغلاف (لتيك توك وانستغرام)<input id="cover" type="file" accept="image/*"></label>
 <label>ملف مرفق (أقل من 20MB)<input id="file" type="file"></label>
-<button class="btn" id="saveV">نشر</button></div><div id="list"></div></div></main>
+<button class="btn" id="saveV">نشر</button></div><div id="list"></div></div><div class="video" id="inbox"><h2>المحادثات</h2>
+<form id="login"><input id="email" type="email" placeholder="الإيميل" required><input id="pass" type="password" placeholder="كلمة السر" required><button class="btn">دخول المحادثات</button></form>
+<div class="row" id="chats"></div><div id="thread" hidden><div class="msgs" id="adminMsgs"></div><form class="send" id="reply"><input id="answer" placeholder="ردّك" required><button class="btn">إرسال</button></form></div></div>
+<script type="module" src="chat.js"></script></main>
 <script>
 const API='https://api.github.com/repos/ailshikar111g/ali-channel/contents/';
 const $=id=>document.getElementById(id);let data,sha,edit=null;
