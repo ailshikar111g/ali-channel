@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>قناة علي</title><style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الصفحة الرئيسية</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Handjet:wght@500;700;900&display=swap');
 :root{--bg:#282a6b;--card:#fffdf7;--ink:#17163a;--mute:#55547c;--blue:#5b3df5;--mark:#ffd23f;--pink:#ff5d7d;--teal:#35d6b5}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}[hidden]{display:none!important}
@@ -29,152 +29,63 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;
 .msgs p{align-self:flex-end;max-width:82%;padding:6px 14px;background:#eceaff;color:var(--ink);overflow-wrap:anywhere}.msgs p.me{align-self:flex-start;background:var(--blue);color:#fff}
 .send{display:flex;gap:12px;align-items:center}.send input{margin:4px}
 @media(min-width:760px){header .hero{grid-template-columns:1fr 1.1fr}nav{display:none}body{padding:0}}
+.about{text-align:center}.about .row{justify-content:center}
+#photo{width:140px;height:140px;object-fit:cover;margin:10px auto 18px;display:block;box-shadow:0 0 0 6px var(--pink),0 0 0 11px var(--ink)}
+#photo[hidden]{display:none}.card .row{margin:10px 4px 0}h1{margin-block:6px}
+#msg{position:sticky;bottom:10px;color:var(--mark);text-align:center}.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 4px}.item span{flex:1}
 </style></head><body>
-<header id="home"><div class="wrap"><div class="top"><h2 id="name"></h2><button class="btn alt" data-chat>راسلني</button></div>
-<div class="hero"><div><h1>شفت الفيديو؟ كل أدواته هنا</h1><p id="bio" class="mute"></p><div id="links" class="row"></div></div><div id="latest"></div></div></div></header>
-<div class="wrap" id="videos"><input id="q" type="search" placeholder="ابحث برقم الفيديو أو اسمه" aria-label="بحث">
-<div class="row" id="chips"><button class="btn" data-f="">الكل</button><button class="btn off" data-f="prompt">برومتات وأكواد</button><button class="btn off" data-f="file">ملفات</button></div>
-<div id="list" class="grid">جاري التحميل…</div></div>
-<nav><a href="#home">الرئيسية</a><a href="#videos">الفيديوهات</a><button data-chat>المحادثة</button></nav>
-<main id="admin" hidden><a class="btn alt" href="#home">رجوع للموقع</a>
-<h2>لوحة التحكم</h2>
-<input id="token" type="password" placeholder="توكن GitHub (ينحفظ بهذا الجهاز فقط)">
-<div class="row"><button class="btn" id="load">دخول</button><button class="btn" id="out">خروج</button></div>
-<p id="msg" role="status"></p>
-<div id="panel" hidden>
-<h2>معلوماتك</h2><input id="pname" placeholder="الاسم"><input id="pbio" placeholder="التعريف">
-<textarea id="plinks" rows="4" placeholder="رابط بكل سطر:  يوتيوب | https://..."></textarea><button class="btn" id="saveP">حفظ المعلومات</button>
-<div class="video"><h2>فيديو (جديد أو تعديل)</h2>
-<input id="title" placeholder="العنوان"><input id="url" placeholder="رابط الفيديو"><input id="desc" placeholder="الوصف">
-<textarea id="prompt" rows="5" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام">
-<label>صورة الغلاف (لتيك توك وانستغرام)<input id="cover" type="file" accept="image/*"></label>
-<label>ملف مرفق (أقل من 20MB)<input id="file" type="file"></label>
-<button class="btn" id="saveV">نشر</button></div><div id="mylist"></div></div></main>
-<dialog id="info"></dialog>
-<dialog id="chat"><div class="top"><h2>راسلني</h2><button class="btn off" data-close>إغلاق</button></div>
-<input id="who" placeholder="اسمك" maxlength="40"><div class="msgs" id="msgs"></div>
-<form class="send" id="send"><input id="text" placeholder="اكتب رسالتك" maxlength="1000" required><button class="btn">إرسال</button></form></dialog>
-<script>
+<header><div class="wrap about"><img id="photo" alt="" hidden><h1 id="name"></h1><p id="bio"></p><div id="links" class="row"></div><button class="btn alt" data-chat>راسلني</button></div></header>
+<div class="wrap" id="videos"><input id="q" type="search" placeholder="ابحث برقم الفيديو أو العنوان أو الرمز" aria-label="بحث"><div id="list" class="grid">جاري التحميل…</div></div>
+<nav><a href="#">تعريفي</a><a href="#videos">الفيديوهات</a><button data-chat>راسلني</button></nav>
+<dialog id="chat"><div class="top"><h2>راسلني</h2><button class="btn off" id="close">إغلاق</button></div><input id="who" placeholder="اسمك" maxlength="40"><div class="msgs" id="msgs"></div><form class="send" id="send"><input id="text" placeholder="اكتب رسالتك" maxlength="1000" required><button class="btn">إرسال</button></form></dialog>
+
+<script type="module">
 const RAW='https://raw.githubusercontent.com/ailshikar111g/ali-channel/main/';
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const safe=u=>/^(https?:|mailto:|tel:)/i.test(u)?u:/^files\//.test(u)?RAW+u:'#';
 const link=(c,x,u)=>{const a=el('a',c,x);a.href=safe(u);a.target='_blank';a.rel='noopener';return a};
-let videos=[],filter='';
-function cover(v){
- const id=(v.url.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)||[])[1];
+let data={profile:{links:[]},videos:[]},conn;
+function card(v){
+ const a=el('article','card'),box=el('div'),id=(v.url.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)||[])[1];
  const src=v.cover?safe(v.cover):id&&`https://img.youtube.com/vi/${id}/hqdefault.jpg`;
- const b=el('button','cover',src?'':'افتح الفيديو');
- if(src){const i=el('img');i.src=src;i.alt=v.title;i.loading='lazy';b.append(i)}
- b.append(el('span','num',v.n));b.onclick=()=>open_(v);return b}
-function open_(v){
- const d=$('info'),x=el('button','btn off','إغلاق');x.onclick=()=>d.close();
- d.replaceChildren(x,el('h2','',v.title),el('p','mute',v.desc),link('btn alt','شاهد الفيديو',v.url));
- if(v.usage)d.append(el('h2','','طريقة الاستخدام'),el('p','',v.usage));
- if(v.prompt){const c=el('button','btn','نسخ');c.onclick=async()=>{try{await navigator.clipboard.writeText(v.prompt);c.textContent='تم النسخ'}catch{c.textContent='انسخه يدوياً'}};d.append(el('pre','',v.prompt),c)}
- if(v.file){const r=el('div','row');r.append(link('btn','تحميل الملف',v.file));d.append(r)}
- d.showModal()}
+ const c=link('cover',src?'':'شاهد الفيديو',v.url);
+ if(src){const i=el('img');i.src=src;i.alt=v.title;i.loading='lazy';c.append(i)}
+ c.append(el('span','num',v.n));
+ box.append(el('h2','',v.title),el('p','',v.desc));
+ if(v.usage)box.append(el('p','mute','طريقة الاستخدام: '+v.usage));
+ if(v.prompt){const b=el('button','btn','نسخ');b.onclick=async()=>{try{await navigator.clipboard.writeText(v.prompt);b.textContent='تم النسخ'}catch{b.textContent='انسخه يدوياً'}};const r=el('div','row');r.append(b);box.append(el('pre','',v.prompt),r)}
+ if(v.file){const b=el('button','btn alt','تحميل الملف'),r=el('div','row');b.onclick=async()=>{
+   try{const res=await fetch(safe(v.file));if(!res.ok)throw 0;const d=el('a');d.href=URL.createObjectURL(await res.blob());d.download=v.fileName||v.file.split('/').pop();d.click()}
+   catch{open(safe(v.file))}};r.append(b);box.append(r)}
+ a.append(c,box);return a}
 function draw(){
  const q=$('q').value.trim().toLowerCase();
- const f=videos.filter(v=>(!filter||v[filter])&&(!q||(/^\d+$/.test(q)?v.n==q:(v.title+v.desc).toLowerCase().includes(q))));
- $('list').replaceChildren(...f.map(v=>{const a=el('article','card'),t=el('div');t.append(el('h2','',v.title),el('p','mute',v.desc));a.append(cover(v),t);return a}));
- if(!f.length)$('list').textContent='ماكو نتيجة، جرّب رقم أو كلمة ثانية.'}
-$('q').oninput=draw;
-$('chips').onclick=e=>{if(!e.target.dataset.hasOwnProperty('f'))return;filter=e.target.dataset.f;for(const b of $('chips').children)b.className=b===e.target?'btn':'btn off';draw()};
-document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>$('chat').showModal());
-document.querySelector('[data-close]').onclick=()=>$('chat').close();
-fetch(RAW+'data.json?t='+Date.now()).then(r=>r.ok?r:fetch('data.json')).then(r=>r.json()).then(d=>{
- $('name').textContent=d.profile.name;$('bio').textContent=d.profile.bio;
- $('links').append(...d.profile.links.map(l=>link('btn alt',l.label,l.url)));
- videos=d.videos.sort((a,b)=>b.n-a.n);if(videos[0])$('latest').append(cover(videos[0]));draw()
-}).catch(()=>$('list').textContent='تعذر التحميل، حدّث الصفحة.');
-</script><script>
-if(location.hash==='#admin'){document.querySelector('header').hidden=$('videos').hidden=document.querySelector('nav').hidden=true;$('admin').hidden=false}
-addEventListener('hashchange',()=>{if(location.hash==='#admin'||!$('admin').hidden)location.reload()});
-(()=>{
-const API='https://api.github.com/repos/ailshikar111g/ali-channel/contents/';
-const $=id=>document.getElementById(id);let data,sha,edit=null;
-$('token').value=localStorage.getItem('t')||'';
-async function gh(path,body){
- const r=await fetch(API+path,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+$('token').value.trim()},body:body&&JSON.stringify(body)});
- if(!r.ok)throw Error(r.status);return r.json()}
-const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-async function load(){
- const f=await gh('data.json');sha=f.sha;data=JSON.parse(dec(f.content));
- $('pname').value=data.profile.name;$('pbio').value=data.profile.bio;
- $('plinks').value=data.profile.links.map(l=>l.label+' | '+l.url).join('\n');
- $('panel').hidden=false;list()}
-async function save(){
- const r=await gh('data.json',{message:'update data',content:enc(JSON.stringify(data,null,1)),sha});sha=r.content.sha}
-async function upload(input){
- const f=input.files[0];if(!f)return '';
- if(f.size>20e6)throw Error('الملف أكبر من 20MB');
- const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
- const path='files/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
- await gh(path,{message:'upload',content:b64});return path}
-async function run(fn,done){
- $('msg').textContent='لحظة…';
- try{await fn();$('msg').textContent=done}
- catch(e){$('msg').textContent='ما تم: '+e.message+'. تأكد من التوكن ثم اضغط دخول.'}}
-function list(){
- $('mylist').replaceChildren(...data.videos.map(v=>{
-  const d=document.createElement('div');d.className='row';d.append(v.n+'. '+v.title);
-  for(const [t,fn] of [['تعديل',()=>{edit=v;for(const k of ['title','url','desc','prompt','usage'])$(k).value=v[k]||'';$('title').focus()}],
-   ['حذف',e=>{if(e.target.textContent!='أكد الحذف'){e.target.textContent='أكد الحذف';return}run(async()=>{data.videos=data.videos.filter(x=>x!==v);await save();list()},'تم الحذف')}]]){
-   const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=fn;d.append(b)}
-  return d}))}
-$('load').onclick=()=>run(async()=>{await load();localStorage.setItem('t',$('token').value.trim())},'أهلاً');
-$('out').onclick=()=>{localStorage.removeItem('t');location.reload()};
-$('saveP').onclick=()=>run(async()=>{
- data.profile={name:$('pname').value,bio:$('pbio').value,links:$('plinks').value.split('\n').filter(x=>x.includes('|')).map(x=>{const [label,...u]=x.split('|');return{label:label.trim(),url:u.join('|').trim()}})};
- await save()},'تم الحفظ، يظهر بالموقع خلال دقيقة تقريباً');
-$('saveV').onclick=()=>run(async()=>{
- if(!$('title').value||!/^https?:\/\//.test($('url').value))throw Error('اكتب العنوان ورابط صحيح');
- const v=edit||{n:Math.max(0,...data.videos.map(x=>x.n))+1,cover:'',file:''};
- for(const k of ['title','url','desc','prompt','usage'])v[k]=$(k).value;
- v.cover=await upload($('cover'))||v.cover;v.file=await upload($('file'))||v.file;
- if(!edit)data.videos.unshift(v);
- await save();edit=null;list();
- for(const k of ['title','url','desc','prompt','usage','cover','file'])$(k).value=''},'تم النشر، يظهر بالموقع خلال دقيقة تقريباً');
-})();
-</script>
-<script type="module">
-// إعدادات Firebase: بدّل null بكائن firebaseConfig
-const config=null;
-const $=id=>document.getElementById(id), admin=location.hash==='#admin';
-const bubble=(m,mine)=>{const p=document.createElement('p');p.textContent=m.text;if(m.from===mine)p.className='me';return p};
-if(!config){
- if(admin)$('inbox').textContent='المحادثة غير مفعلة: أضف إعدادات Firebase في config.js';
- else{$('msgs').textContent='المحادثة تتفعل قريباً.';$('send').hidden=$('who').hidden=true}
-}else start().catch(e=>{(admin?$('inbox'):$('msgs')).textContent='تعذر الاتصال بالمحادثة: '+e.code});
-async function start(){
+ const f=data.videos.filter(v=>!q||(/^\d+$/.test(q)?v.n==q||v.key===q:[v.title,v.desc,v.key,v.prompt].join(' ').toLowerCase().includes(q)));
+ $('list').replaceChildren(...f.map(card));
+ if(!f.length)$('list').textContent=q?'ماكو نتيجة، جرّب رقم أو كلمة ثانية.':'الفيديوهات تنزل قريباً.'}
+async function connect(){
  const V='https://www.gstatic.com/firebasejs/10.12.2/';
- const {initializeApp}=await import(V+'firebase-app.js');
- const A=await import(V+'firebase-auth.js'), F=await import(V+'firebase-firestore.js');
- const app=initializeApp(config,admin?'admin':'visitor'), auth=A.getAuth(app), db=F.getFirestore(app);
- let id, stop;
- const msgs=u=>F.collection(db,'chats',u,'messages');
- const watch=(u,box,mine)=>{stop?.();stop=F.onSnapshot(F.query(msgs(u),F.orderBy('at')),s=>{box.replaceChildren(...s.docs.map(d=>bubble(d.data(),mine)));box.scrollTop=box.scrollHeight},e=>box.textContent='خطأ: '+e.code)};
- const send=async(input,from,extra)=>{
-  const text=input.value.trim();if(!text||!id)return;input.value='';
-  try{
-   await F.setDoc(F.doc(db,'chats',id),{...extra,last:text.slice(0,100),updatedAt:F.serverTimestamp()},{merge:true});
-   await F.addDoc(msgs(id),{text,from,at:F.serverTimestamp()});
-  }catch(e){input.value=text;alert('ما وصلت الرسالة: '+e.code)}};
- if(!admin){
-  await A.signInAnonymously(auth);id=auth.currentUser.uid;watch(id,$('msgs'),'user');
-  $('send').onsubmit=e=>{e.preventDefault();send($('text'),'user',{name:$('who').value.trim()||'زائر'})};
-  return}
- $('login').onsubmit=e=>{e.preventDefault();A.signInWithEmailAndPassword(auth,$('email').value,$('pass').value).catch(x=>alert('فشل الدخول: '+x.code))};
- $('reply').onsubmit=e=>{e.preventDefault();send($('answer'),'admin',{})};
- A.onAuthStateChanged(auth,user=>{
-  if(!user)return;$('login').hidden=true;
-  F.onSnapshot(F.query(F.collection(db,'chats'),F.orderBy('updatedAt','desc')),s=>{
-   $('chats').replaceChildren(...s.docs.map(d=>{const b=document.createElement('button');b.className='btn off';b.textContent=d.data().name+': '+d.data().last;
-    b.onclick=()=>{id=d.id;$('thread').hidden=false;watch(id,$('adminMsgs'),'admin')};return b}));
-   if(s.empty)$('chats').textContent='ماكو محادثات بعد.';
-  },e=>$('chats').textContent='خطأ: '+e.code)});
-}
-</script>
-</body></html>
+ const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+'firebase-'+n+'.js')));
+ const app=initializeApp(data.firebase),auth=A.getAuth(app),db=F.getFirestore(app);
+ await A.signInAnonymously(auth);
+ const id=auth.currentUser.uid,col=F.collection(db,'chats',id,'messages');
+ F.onSnapshot(F.query(col,F.orderBy('at')),s=>{$('msgs').replaceChildren(...s.docs.map(d=>el('p',d.data().from==='user'?'me':'',d.data().text)));$('msgs').scrollTop=1e6});
+ return async text=>{
+  await F.setDoc(F.doc(db,'chats',id),{name:$('who').value.trim()||'زائر',last:text.slice(0,100),updatedAt:F.serverTimestamp()},{merge:true});
+  await F.addDoc(col,{text,from:'user',at:F.serverTimestamp()})}}
+const ready=fetch(RAW+'data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ data=d;const p=d.profile;document.title=p.name;$('name').textContent=p.name;$('bio').textContent=p.bio;
+ if(p.photo){$('photo').src=safe(p.photo);$('photo').hidden=false}
+ $('links').replaceChildren(...p.links.map(l=>link('btn off',l.label,l.url)));
+ d.videos.sort((a,b)=>b.n-a.n);draw()}).catch(()=>$('list').textContent='تعذر التحميل، حدّث الصفحة.');
+document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=async()=>{
+ $('chat').showModal();await ready;
+ if(!data.firebase){$('msgs').textContent='المحادثة غير متاحة حالياً، راسلني من روابط التواصل.';$('send').hidden=$('who').hidden=true;return}
+ conn??=connect();conn.catch(()=>{$('msgs').textContent='تعذر الاتصال، حدّث الصفحة.'})});
+$('send').onsubmit=async e=>{e.preventDefault();const t=$('text').value.trim();if(!t||!conn)return;
+ try{await (await conn)(t);$('text').value=''}catch{$('msgs').append(el('p','','ما وصلت الرسالة، حاول مرة ثانية.'))}};
+$('close').onclick=()=>$('chat').close();
+$('q').oninput=draw;
+
+</script></body></html>
