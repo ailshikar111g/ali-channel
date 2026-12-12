@@ -25,9 +25,6 @@ nav>*{flex:1;text-align:center;padding:12px 4px;border:0;background:none;color:i
 dialog{width:min(560px,calc(100% - 20px));max-height:90dvh;margin:auto;background:var(--card);color:var(--ink);padding:20px;overflow:auto}
 dialog::backdrop{background:#0d0c2bd9}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;margin:12px 4px;font:15px/1.8 ui-monospace,Tahoma,monospace}
-.msgs{display:flex;flex-direction:column;gap:12px;height:min(44dvh,380px);overflow:auto;padding:12px 4px}
-.msgs p{align-self:flex-end;max-width:82%;padding:6px 14px;background:#eceaff;color:var(--ink);overflow-wrap:anywhere}.msgs p.me{align-self:flex-start;background:var(--blue);color:#fff}
-.send{display:flex;gap:12px;align-items:center}.send input{margin:4px}
 @media(min-width:760px){header .hero{grid-template-columns:1fr 1.1fr}nav{display:none}body{padding:0}}
 .about{text-align:center}.about .row{justify-content:center}
 #photo{width:140px;height:140px;object-fit:cover;margin:10px auto 18px;display:block;box-shadow:0 0 0 6px var(--pink),0 0 0 11px var(--ink)}
@@ -37,11 +34,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;
 <main><h1>لوحة المطور</h1>
 <form id="gate"><input id="token" type="password" placeholder="توكن GitHub" required><button class="btn alt">دخول</button></form>
 <div id="app" hidden>
-<div class="row" id="tabs"><button class="btn" data-t="chats">المحادثات</button><button class="btn off" data-t="vids">الفيديوهات</button><button class="btn off" data-t="me">تعريفي</button><button class="btn off" data-t="setup">الإعدادات</button><button class="btn off" id="out">خروج</button></div>
-<section id="chats" class="video"><p id="need">ضع رابط الوسيط ومفتاحك من تبويب الإعدادات.</p><button class="btn off" id="refresh">تحديث</button><div id="rooms"></div><div id="thread" hidden><h2 id="with"></h2><div class="msgs" id="msgs"></div><form class="send" id="reply"><input id="answer" placeholder="ردّك" maxlength="1000" required><button class="btn">إرسال</button></form><div class="row"><button class="btn alt" id="end">إنهاء المحادثة وحذفها</button></div></div></section>
-<section id="vids" class="video" hidden><form id="vf"><h2 id="mode">فيديو جديد</h2><input id="title" placeholder="العنوان" required><input id="url" type="url" placeholder="رابط الفيديو" required><input id="key" placeholder="رمز بحث تختاره (اختياري)"><input id="desc" placeholder="الوصف"><textarea id="prompt" rows="6" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام"><label>صورة الغلاف<input id="cover" type="file" accept="image/*"></label><label>ملف للتحميل (أقل من 20MB)<input id="file" type="file"></label><div class="row"><button class="btn">نشر</button><button class="btn off" type="reset">إلغاء</button></div></form><div id="mine"></div></section>
+<div class="row" id="tabs"><button class="btn" data-t="vids">الفيديوهات</button><button class="btn off" data-t="me">تعريفي</button><button class="btn off" id="out">خروج</button></div>
+<section id="vids" class="video"><form id="vf"><h2 id="mode">فيديو جديد</h2><input id="title" placeholder="العنوان" required><input id="url" type="url" placeholder="رابط الفيديو" required><input id="key" placeholder="رمز بحث تختاره (اختياري)"><input id="desc" placeholder="الوصف"><textarea id="prompt" rows="6" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام"><label>صورة الغلاف<input id="cover" type="file" accept="image/*"></label><label>ملف للتحميل (أقل من 20MB)<input id="file" type="file"></label><div class="row"><button class="btn">نشر</button><button class="btn off" type="reset">إلغاء</button></div></form><div id="mine"></div></section>
 <section id="me" class="video" hidden><form id="pf"><input id="name" placeholder="الاسم" required><textarea id="bio" rows="4" placeholder="عرّف عن نفسك"></textarea><textarea id="links" rows="4" placeholder="رابط بكل سطر: يوتيوب | https://..."></textarea><label>صورتك<input id="photo" type="file" accept="image/*"></label><button class="btn">حفظ</button></form></section>
-<section id="setup" class="video" hidden><h2>المحادثة</h2><input id="wurl" type="url" dir="ltr" placeholder="رابط الـ Worker"><input id="akey" type="password" placeholder="مفتاح المطور (ADMIN_KEY)"><button class="btn" id="savechat">حفظ</button></section>
 </div><p id="msg" role="status"></p></main>
 
 <script type="module">
@@ -68,26 +63,13 @@ const fields=['title','url','key','desc','prompt','usage'];
 function render(){
  $('name').value=data.profile.name;$('bio').value=data.profile.bio;
  $('links').value=data.profile.links.map(l=>l.label+' | '+l.url).join('\n');
- $('wurl').value=data.chatUrl||'';$('akey').value=localStorage.getItem('ak')||'';
+ 
  $('mine').replaceChildren(...[...data.videos].sort((a,b)=>b.n-a.n).map(v=>{
   const row=el('div','item'),e=el('button','btn','تعديل'),x=el('button','btn off','حذف');
   e.onclick=()=>{$('vf').reset();edit=v.n;for(const k of fields)$(k).value=v[k]||'';$('mode').textContent='تعديل فيديو '+v.n;$('title').focus()};
   x.onclick=()=>{if(x.textContent==='حذف'){x.textContent='أكد الحذف';return}run(()=>save(d=>d.videos=d.videos.filter(i=>i.n!==v.n)),'تم الحذف')};
   row.append(el('span','',v.n+'. '+v.title),e,x);return row}));
- rooms()}
-let room=null;
-async function api(b){const r=await fetch(data.chatUrl,{method:'POST',body:JSON.stringify({...b,key:localStorage.getItem('ak')})}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
-const show=m=>{$('msgs').replaceChildren(...m.map(i=>el('p',i.from==='admin'?'me':'',i.text)));$('msgs').scrollTop=1e6};
-const close_=()=>{room=null;$('thread').hidden=true};
-async function thread(){const id=room;if(!id)return;try{const j=await api({a:'get',id});if(id===room)show(j.msgs)}catch(e){if(e.message==='ended')close_()}}
-async function rooms(){
- if(!data.chatUrl||!localStorage.getItem('ak'))return;$('need').hidden=true;
- try{const j=await api({a:'list'});
-  $('rooms').replaceChildren(...j.rooms.map(c=>{const b=el('button','btn item '+(c.from==='user'?'alt':'off'),c.name+': '+c.last);b.onclick=()=>{room=c.id;$('thread').hidden=false;$('with').textContent=c.name;$('msgs').replaceChildren();thread()};return b}));
-  if(!j.rooms.length)$('rooms').textContent='ماكو محادثات بعد.'}
- catch(e){$('rooms').textContent='تعذر جلب المحادثات: '+e.message}}
-const live=()=>data&&!$('chats').hidden&&!document.hidden;
-setInterval(()=>{if(live())thread()},8000);setInterval(()=>{if(live())rooms()},30000);
+}
 $('token').value=localStorage.getItem('t')||'';
 $('gate').onsubmit=e=>{e.preventDefault();run(async()=>{data=read(await gh('data.json'));localStorage.setItem('t',$('token').value.trim());$('gate').hidden=true;$('app').hidden=false;render()},'أهلاً')};
 $('out').onclick=()=>{localStorage.removeItem('t');location.reload()};
@@ -103,8 +85,4 @@ $('vf').onsubmit=e=>{e.preventDefault();run(async()=>{
 $('pf').onsubmit=e=>{e.preventDefault();run(async()=>{
  const photo=await upload($('photo'));
  await save(d=>{Object.assign(d.profile,{name:$('name').value,bio:$('bio').value,links:$('links').value.split('\n').filter(x=>x.includes('|')).map(x=>{const [label,...u]=x.split('|');return{label:label.trim(),url:u.join('|').trim()}})});if(photo)d.profile.photo=photo.path})},'تم الحفظ')};
-$('refresh').onclick=rooms;
-$('reply').onsubmit=e=>{e.preventDefault();const text=$('answer').value.trim(),id=room;if(!text||!id)return;run(async()=>{const j=await api({a:'reply',id,text});$('answer').value='';if(id===room)show(j.msgs)},'انرسل')};
-$('end').onclick=()=>{const b=$('end');if(b.textContent!=='أكد الحذف'){b.textContent='أكد الحذف';return}b.textContent='إنهاء المحادثة وحذفها';run(async()=>{await api({a:'end',id:room});close_();await rooms()},'انحذفت المحادثة')};
-$('savechat').onclick=()=>run(async()=>{localStorage.setItem('ak',$('akey').value);await save(d=>{d.chatUrl=$('wurl').value.trim();delete d.firebase})},'انحفظ');
 </script></body></html>
