@@ -64,16 +64,12 @@ function draw(){
  const f=data.videos.filter(v=>!q||(/^\d+$/.test(q)?v.n==q||v.key===q:[v.title,v.desc,v.key,v.prompt].join(' ').toLowerCase().includes(q)));
  $('list').replaceChildren(...f.map(card));
  if(!f.length)$('list').textContent=q?'ماكو نتيجة، جرّب رقم أو كلمة ثانية.':'الفيديوهات تنزل قريباً.'}
-async function connect(){
- const V='https://www.gstatic.com/firebasejs/10.12.2/';
- const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+'firebase-'+n+'.js')));
- const app=initializeApp(data.firebase),auth=A.getAuth(app),db=F.getFirestore(app);
- await A.signInAnonymously(auth);
- const id=auth.currentUser.uid,col=F.collection(db,'chats',id,'messages');
- F.onSnapshot(F.query(col,F.orderBy('at')),s=>{$('msgs').replaceChildren(...s.docs.map(d=>el('p',d.data().from==='user'?'me':'',d.data().text)));$('msgs').scrollTop=1e6});
- return async text=>{
-  await F.setDoc(F.doc(db,'chats',id),{name:$('who').value.trim()||'زائر',last:text.slice(0,100),updatedAt:F.serverTimestamp()},{merge:true});
-  await F.addDoc(col,{text,from:'user',at:F.serverTimestamp()})}}
+const api=async b=>{const r=await fetch(data.chatUrl,{method:'POST',body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+let cid=localStorage.getItem('cid'),timer,busy=false;
+const show=m=>{const box=$('msgs');box.replaceChildren(...m.map(i=>el('p',i.from==='user'?'me':'',i.text)));box.scrollTop=1e6};
+const note=t=>{$('msgs').append(el('p','',t));$('msgs').scrollTop=1e6};
+const ended=()=>{cid=null;localStorage.removeItem('cid');$('msgs').replaceChildren();note('انتهت المحادثة. اكتب رسالة حتى تبدي وحدة جديدة.')};
+async function poll(){if(!cid||busy||document.hidden)return;const asked=cid;try{const j=await api({a:'get',id:asked});if(!busy&&asked===cid)show(j.msgs)}catch(e){if(e.message==='ended'&&asked===cid)ended()}}
 const ready=fetch(RAW+'data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  data=d;const p=d.profile;document.title=p.name;$('name').textContent=p.name;$('bio').textContent=p.bio;
  if(p.photo){$('photo').src=safe(p.photo);$('photo').hidden=false}
@@ -81,10 +77,12 @@ const ready=fetch(RAW+'data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  d.videos.sort((a,b)=>b.n-a.n);draw()}).catch(()=>$('list').textContent='تعذر التحميل، حدّث الصفحة.');
 document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=async()=>{
  $('chat').showModal();await ready;
- if(!data.firebase){$('msgs').textContent='المحادثة غير متاحة حالياً، راسلني من روابط التواصل.';$('send').hidden=$('who').hidden=true;return}
- conn??=connect();conn.catch(()=>{$('msgs').textContent='تعذر الاتصال، حدّث الصفحة.'})});
-$('send').onsubmit=async e=>{e.preventDefault();const t=$('text').value.trim();if(!t||!conn)return;
- try{await (await conn)(t);$('text').value=''}catch{$('msgs').append(el('p','','ما وصلت الرسالة، حاول مرة ثانية.'))}};
+ if(!data.chatUrl){$('msgs').textContent='المحادثة غير متاحة حالياً، راسلني من روابط التواصل.';$('send').hidden=$('who').hidden=true;return}
+ clearInterval(timer);poll();timer=setInterval(poll,8000)});
+$('chat').onclose=()=>clearInterval(timer);
+$('send').onsubmit=async e=>{e.preventDefault();const text=$('text').value.trim();if(!text||busy||!data.chatUrl)return;busy=true;
+ try{const j=await api({a:'send',id:cid,name:$('who').value,text});cid=j.id;localStorage.setItem('cid',cid);show(j.msgs);$('text').value=''}
+ catch(x){x.message==='ended'?ended():note('ما وصلت الرسالة، حاول بعد شوية.')}busy=false};
 $('close').onclick=()=>$('chat').close();
 $('q').oninput=draw;
 
