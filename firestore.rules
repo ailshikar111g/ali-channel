@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 'ADMIN_UID'; }
+    function own(u) { return request.auth != null && request.auth.uid == u; }
+    match /chats/{u} {
+      allow read: if admin() || own(u);
+      allow create, update: if admin() || (own(u)
+        && request.resource.data.keys().hasOnly(['name','last','updatedAt'])
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.last.size() <= 100);
+      match /messages/{m} {
+        allow read: if admin() || own(u);
+        allow create: if request.resource.data.text is string
+          && request.resource.data.text.size() <= 1000
+          && ((admin() && request.resource.data.from == 'admin')
+          || (own(u) && request.resource.data.from == 'user'));
+      }
+    }
+  }
+}
