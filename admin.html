@@ -1,0 +1,61 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة التحكم</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h2>لوحة التحكم</h2>
+<input id="token" type="password" placeholder="توكن GitHub (ينحفظ بهذا الجهاز فقط)">
+<div class="row"><button class="btn" id="load">دخول</button><button class="btn" id="out">خروج</button></div>
+<p id="msg" role="status"></p>
+<div id="panel" hidden>
+<h2>معلوماتك</h2><input id="name" placeholder="الاسم"><input id="bio" placeholder="التعريف">
+<textarea id="links" rows="4" placeholder="رابط بكل سطر:  يوتيوب | https://..."></textarea><button class="btn" id="saveP">حفظ المعلومات</button>
+<div class="video"><h2>فيديو (جديد أو تعديل)</h2>
+<input id="title" placeholder="العنوان"><input id="url" placeholder="رابط الفيديو"><input id="desc" placeholder="الوصف">
+<textarea id="prompt" rows="5" placeholder="البرومت أو الكود"></textarea><input id="usage" placeholder="طريقة الاستخدام">
+<label>صورة الغلاف (لتيك توك وانستغرام)<input id="cover" type="file" accept="image/*"></label>
+<label>ملف مرفق (أقل من 20MB)<input id="file" type="file"></label>
+<button class="btn" id="saveV">نشر</button></div><div id="list"></div></div></main>
+<script>
+const API='https://api.github.com/repos/ailshikar111g/ali-channel/contents/';
+const $=id=>document.getElementById(id);let data,sha,edit=null;
+$('token').value=localStorage.getItem('t')||'';
+async function gh(path,body){
+ const r=await fetch(API+path,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+$('token').value.trim()},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Error(r.status);return r.json()}
+const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function load(){
+ const f=await gh('data.json');sha=f.sha;data=JSON.parse(dec(f.content));
+ $('name').value=data.profile.name;$('bio').value=data.profile.bio;
+ $('links').value=data.profile.links.map(l=>l.label+' | '+l.url).join('\n');
+ $('panel').hidden=false;list()}
+async function save(){
+ const r=await gh('data.json',{message:'update data',content:enc(JSON.stringify(data,null,1)),sha});sha=r.content.sha}
+async function upload(input){
+ const f=input.files[0];if(!f)return '';
+ if(f.size>20e6)throw Error('الملف أكبر من 20MB');
+ const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
+ const path='files/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
+ await gh(path,{message:'upload',content:b64});return path}
+async function run(fn,done){
+ $('msg').textContent='لحظة…';
+ try{await fn();$('msg').textContent=done}
+ catch(e){$('msg').textContent='ما تم: '+e.message+'. تأكد من التوكن ثم اضغط دخول.'}}
+function list(){
+ $('list').replaceChildren(...data.videos.map(v=>{
+  const d=document.createElement('div');d.className='row';d.append(v.n+'. '+v.title);
+  for(const [t,fn] of [['تعديل',()=>{edit=v;for(const k of ['title','url','desc','prompt','usage'])$(k).value=v[k]||'';$('title').focus()}],
+   ['حذف',e=>{if(e.target.textContent!='أكد الحذف'){e.target.textContent='أكد الحذف';return}run(async()=>{data.videos=data.videos.filter(x=>x!==v);await save();list()},'تم الحذف')}]]){
+   const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=fn;d.append(b)}
+  return d}))}
+$('load').onclick=()=>run(async()=>{await load();localStorage.setItem('t',$('token').value.trim())},'أهلاً');
+$('out').onclick=()=>{localStorage.removeItem('t');location.reload()};
+$('saveP').onclick=()=>run(async()=>{
+ data.profile={name:$('name').value,bio:$('bio').value,links:$('links').value.split('\n').filter(x=>x.includes('|')).map(x=>{const [label,...u]=x.split('|');return{label:label.trim(),url:u.join('|').trim()}})};
+ await save()},'تم الحفظ، يظهر بالموقع خلال دقيقة تقريباً');
+$('saveV').onclick=()=>run(async()=>{
+ if(!$('title').value||!/^https?:\/\//.test($('url').value))throw Error('اكتب العنوان ورابط صحيح');
+ const v=edit||{n:Math.max(0,...data.videos.map(x=>x.n))+1,cover:'',file:''};
+ for(const k of ['title','url','desc','prompt','usage'])v[k]=$(k).value;
+ v.cover=await upload($('cover'))||v.cover;v.file=await upload($('file'))||v.file;
+ if(!edit)data.videos.unshift(v);
+ await save();edit=null;list();
+ for(const k of ['title','url','desc','prompt','usage','cover','file'])$(k).value=''},'تم النشر، يظهر بالموقع خلال دقيقة تقريباً');
+</script></body></html>
