@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أرشيف القناة</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1 id="name"></h1><p id="bio" class="mute"></p><div id="links" class="row"></div>
+<input id="q" type="search" aria-label="بحث" placeholder="اكتب رقم الفيديو أو اسمه">
+<div id="list">جاري التحميل…</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const safe=u=>/^(https?:\/\/|mailto:|files\/)/i.test(u||'')?u:'#';
+const link=(cls,text,u)=>{const a=el('a',cls,text);a.href=safe(u);a.target='_blank';a.rel='noopener';return a};
+const ytId=u=>(u.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)||[])[1];
+let videos=[];
+function draw(){
+ const q=$('q').value.trim().toLowerCase();
+ const found=videos.filter(v=>!q||(/^\d+$/.test(q)?v.n==q:(v.title+v.desc).toLowerCase().includes(q)));
+ $('list').replaceChildren(...found.map(v=>{
+  const box=el('article','video'),id=ytId(v.url),src=v.cover||(id&&`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
+  const c=link('cover',src?'':'شاهد الفيديو',v.url);
+  if(src){const i=el('img');i.src=src;i.alt=v.title;i.loading='lazy';c.append(i)}
+  const h=el('h2');h.append(el('span','num',v.n),v.title);
+  box.append(c,h,el('p','mute',v.desc));
+  if(v.usage)box.append(el('p','',`طريقة الاستخدام: ${v.usage}`));
+  if(v.prompt){const b=el('button','btn','نسخ');b.onclick=async()=>{try{await navigator.clipboard.writeText(v.prompt);b.textContent='تم النسخ'}catch{b.textContent='انسخه يدوياً'}};box.append(el('pre','',v.prompt),b)}
+  if(v.file){const r=el('div','row');r.append(link('btn','تحميل الملف',v.file));box.append(r)}
+  return box}));
+ if(!found.length)$('list').textContent='ماكو نتيجة، تأكد من الرقم.';
+}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ $('name').textContent=d.profile.name;$('bio').textContent=d.profile.bio;
+ $('links').append(...d.profile.links.map(l=>link('btn',l.label,l.url)));
+ videos=d.videos.sort((a,b)=>b.n-a.n);draw();
+}).catch(()=>$('list').textContent='تعذر التحميل، حدّث الصفحة.');
+$('q').oninput=draw;
+</script></body></html>
