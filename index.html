@@ -25,19 +25,15 @@ nav>*{flex:1;text-align:center;padding:12px 4px;border:0;background:none;color:i
 dialog{width:min(560px,calc(100% - 20px));max-height:90dvh;margin:auto;background:var(--card);color:var(--ink);padding:20px;overflow:auto}
 dialog::backdrop{background:#0d0c2bd9}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;margin:12px 4px;font:15px/1.8 ui-monospace,Tahoma,monospace}
-.msgs{display:flex;flex-direction:column;gap:12px;height:min(44dvh,380px);overflow:auto;padding:12px 4px}
-.msgs p{align-self:flex-end;max-width:82%;padding:6px 14px;background:#eceaff;color:var(--ink);overflow-wrap:anywhere}.msgs p.me{align-self:flex-start;background:var(--blue);color:#fff}
-.send{display:flex;gap:12px;align-items:center}.send input{margin:4px}
 @media(min-width:760px){header .hero{grid-template-columns:1fr 1.1fr}nav{display:none}body{padding:0}}
 .about{text-align:center}.about .row{justify-content:center}
 #photo{width:140px;height:140px;object-fit:cover;margin:10px auto 18px;display:block;box-shadow:0 0 0 6px var(--pink),0 0 0 11px var(--ink)}
 #photo[hidden]{display:none}.card .row{margin:10px 4px 0}h1{margin-block:6px}
 #msg{position:sticky;bottom:10px;color:var(--mark);text-align:center}.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 4px}.item span{flex:1}
 </style></head><body>
-<header><div class="wrap about"><img id="photo" alt="" hidden><h1 id="name"></h1><p id="bio"></p><div id="links" class="row"></div><button class="btn alt" data-chat>راسلني</button></div></header>
+<header><div class="wrap about"><img id="photo" alt="" hidden><h1 id="name"></h1><p id="bio"></p><div id="links" class="row"></div></div></header>
 <div class="wrap" id="videos"><input id="q" type="search" placeholder="ابحث برقم الفيديو أو العنوان أو الرمز" aria-label="بحث"><div id="list" class="grid">جاري التحميل…</div></div>
-<nav><a href="#">تعريفي</a><a href="#videos">الفيديوهات</a><button data-chat>راسلني</button></nav>
-<dialog id="chat"><div class="top"><h2>راسلني</h2><button class="btn off" id="close">إغلاق</button></div><input id="who" placeholder="اسمك" maxlength="40"><div class="msgs" id="msgs"></div><form class="send" id="send"><input id="text" placeholder="اكتب رسالتك" maxlength="1000" required><button class="btn">إرسال</button></form></dialog>
+<nav><a href="#">تعريفي</a><a href="#videos">الفيديوهات</a></nav>
 
 <script type="module">
 const RAW='https://raw.githubusercontent.com/ailshikar111g/ali-channel/main/';
@@ -64,26 +60,11 @@ function draw(){
  const f=data.videos.filter(v=>!q||(/^\d+$/.test(q)?v.n==q||v.key===q:[v.title,v.desc,v.key,v.prompt].join(' ').toLowerCase().includes(q)));
  $('list').replaceChildren(...f.map(card));
  if(!f.length)$('list').textContent=q?'ماكو نتيجة، جرّب رقم أو كلمة ثانية.':'الفيديوهات تنزل قريباً.'}
-const api=async b=>{const r=await fetch(data.chatUrl,{method:'POST',body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
-let cid=localStorage.getItem('cid'),timer,busy=false;
-const show=m=>{const box=$('msgs');box.replaceChildren(...m.map(i=>el('p',i.from==='user'?'me':'',i.text)));box.scrollTop=1e6};
-const note=t=>{$('msgs').append(el('p','',t));$('msgs').scrollTop=1e6};
-const ended=()=>{cid=null;localStorage.removeItem('cid');$('msgs').replaceChildren();note('انتهت المحادثة. اكتب رسالة حتى تبدي وحدة جديدة.')};
-async function poll(){if(!cid||busy||document.hidden)return;const asked=cid;try{const j=await api({a:'get',id:asked});if(!busy&&asked===cid)show(j.msgs)}catch(e){if(e.message==='ended'&&asked===cid)ended()}}
 const ready=fetch(RAW+'data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  data=d;const p=d.profile;document.title=p.name;$('name').textContent=p.name;$('bio').textContent=p.bio;
  if(p.photo){$('photo').src=safe(p.photo);$('photo').hidden=false}
  $('links').replaceChildren(...p.links.map(l=>link('btn off',l.label,l.url)));
  d.videos.sort((a,b)=>b.n-a.n);draw()}).catch(()=>$('list').textContent='تعذر التحميل، حدّث الصفحة.');
-document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=async()=>{
- $('chat').showModal();await ready;
- if(!data.chatUrl){$('msgs').textContent='المحادثة غير متاحة حالياً، راسلني من روابط التواصل.';$('send').hidden=$('who').hidden=true;return}
- clearInterval(timer);poll();timer=setInterval(poll,8000)});
-$('chat').onclose=()=>clearInterval(timer);
-$('send').onsubmit=async e=>{e.preventDefault();const text=$('text').value.trim();if(!text||busy||!data.chatUrl)return;busy=true;
- try{const j=await api({a:'send',id:cid,name:$('who').value,text});cid=j.id;localStorage.setItem('cid',cid);show(j.msgs);$('text').value=''}
- catch(x){x.message==='ended'?ended():note('ما وصلت الرسالة، حاول بعد شوية.')}busy=false};
-$('close').onclick=()=>$('chat').close();
 $('q').oninput=draw;
 
 </script></body></html>
