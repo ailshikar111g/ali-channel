@@ -30,6 +30,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eceaff;padding:14px;
 #photo{width:140px;height:140px;object-fit:cover;margin:10px auto 18px;display:block;box-shadow:0 0 0 6px var(--pink),0 0 0 11px var(--ink)}
 #photo[hidden]{display:none}.card .row{margin:10px 4px 0}h1{margin-block:6px}
 #msg{position:sticky;bottom:10px;color:var(--mark);text-align:center}.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 4px}.item span{flex:1}
+.grid{align-items:start}
+pre code{display:block;font:inherit;max-height:60vh;overflow:auto}
+pre code.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 </style></head><body>
 <header><div class="wrap about"><img id="photo" alt="" hidden><h1 id="name"></h1><p id="bio"></p><div id="links" class="row"></div></div></header>
 <div class="wrap" id="videos"><input id="q" type="search" placeholder="ابحث برقم الفيديو أو العنوان أو الرمز" aria-label="بحث"><div id="list" class="grid">جاري التحميل…</div></div>
@@ -50,7 +53,11 @@ function card(v){
  c.append(el('span','num',v.n));
  box.append(el('h2','',v.title),el('p','',v.desc));
  if(v.usage)box.append(el('p','mute','طريقة الاستخدام: '+v.usage));
- if(v.prompt){const b=el('button','btn','نسخ');b.onclick=async()=>{try{await navigator.clipboard.writeText(v.prompt);b.textContent='تم النسخ'}catch{b.textContent='انسخه يدوياً'}};const r=el('div','row');r.append(b);box.append(el('pre','',v.prompt),r)}
+ if(v.prompt){const b=el('button','btn','نسخ'),more=el('button','btn off more','عرض الكل'),pre=el('pre'),code=el('code','clip',v.prompt),r=el('div','row');
+  code.dir='auto';pre.append(code);
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(v.prompt);b.textContent='تم النسخ'}catch{b.textContent='انسخه يدوياً'}};
+  more.onclick=()=>{more.textContent=code.classList.toggle('clip')?'عرض الكل':'تصغير'};
+  r.append(b,more);box.append(pre,r)}
  if(v.file){const b=el('button','btn alt','تحميل الملف'),r=el('div','row');b.onclick=async()=>{
    try{const res=await fetch(safe(v.file));if(!res.ok)throw 0;const d=el('a');d.href=URL.createObjectURL(await res.blob());d.download=v.fileName||v.file.split('/').pop();d.click()}
    catch{open(safe(v.file))}};r.append(b);box.append(r)}
@@ -59,6 +66,7 @@ function draw(){
  const q=$('q').value.trim().toLowerCase();
  const f=data.videos.filter(v=>!q||(/^\d+$/.test(q)?v.n==q||v.key===q:[v.title,v.desc,v.key,v.prompt].join(' ').toLowerCase().includes(q)));
  $('list').replaceChildren(...f.map(card));
+ for(const c of $('list').querySelectorAll('code'))c.closest('article').querySelector('.more').hidden=c.scrollHeight<=c.clientHeight+1;
  if(!f.length)$('list').textContent=q?'ماكو نتيجة، جرّب رقم أو كلمة ثانية.':'الفيديوهات تنزل قريباً.'}
 const ready=fetch(RAW+'data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  data=d;const p=d.profile;document.title=p.name;$('name').textContent=p.name;$('bio').textContent=p.bio;
